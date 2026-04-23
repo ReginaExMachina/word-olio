@@ -1,23 +1,241 @@
 <!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <title>WORDOLIO</title>
-  <link rel="stylesheet" href="css/main.css">
-</head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word-olio</title>
+    <style>
+        :root {
+            /* Wind Waker Inspired Palette */
+            --waker-blue: #0088cc; /* Vibrant Great Sea Blue */
+            --deep-ocean: #005588;
+            --foam-white: #ffffff;
+            --parchment: #fdf5e6;
+            --wood-trim: #4a2c2a;
+            --gold-hilt: #efb920;
+            --ui-shadow: rgba(0, 0, 0, 0.3);
+        }
 
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(180deg, var(--waker-blue) 0%, var(--deep-ocean) 100%);
+            color: var(--wood-trim);
+            overflow: hidden;
+        }
+
+        /* The Ship: Stylized Book-Sail */
+        .vessel-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            cursor: pointer;
+            transition: transform 0.2s active;
+        }
+
+        .ship {
+            position: relative;
+            width: 120px;
+            height: 140px;
+            animation: sailing 4s ease-in-out infinite;
+        }
+
+        .sail-book {
+            width: 100px;
+            height: 80px;
+            background: var(--parchment);
+            margin: 0 auto;
+            border-radius: 5px 30px 5px 5px; /* Stylized sail shape */
+            border-left: 6px solid #dcd1b3;
+            box-shadow: -5px 5px 15px var(--ui-shadow);
+            position: relative;
+        }
+
+        /* Book spine/mast detail */
+        .sail-book::after {
+            content: '';
+            position: absolute;
+            left: -10px;
+            top: -10px;
+            width: 4px;
+            height: 100px;
+            background: var(--wood-trim);
+            border-radius: 2px;
+        }
+
+        .hull {
+            width: 110px;
+            height: 25px;
+            background: var(--wood-trim);
+            border-radius: 0 0 50px 50px;
+            margin: 10px auto;
+            box-shadow: 0 8px 0 rgba(0,0,0,0.1);
+        }
+
+        @keyframes sailing {
+            0%, 100% { transform: translateY(0) rotate(-2deg); }
+            50% { transform: translateY(-20px) rotate(3deg); }
+        }
+
+        h1 {
+            color: var(--foam-white);
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow: 3px 3px 0px var(--wood-trim);
+            margin-top: 20px;
+        }
+
+        /* Polished Menu Button */
+        .menu-btn {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            background: var(--wood-trim);
+            color: var(--gold-hilt);
+            border: 3px solid var(--gold-hilt);
+            padding: 10px 24px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 0px #2a1817;
+            transition: all 0.1s;
+            z-index: 200;
+        }
+
+        .menu-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0px #2a1817;
+        }
+
+        /* Sophisticated Popup */
+        .overlay-card {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--parchment);
+            padding: 3rem;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 15px;
+            border: 4px solid var(--wood-trim);
+            box-shadow: 0 20px 0px var(--ui-shadow), 0 0 0 10px var(--parchment);
+            text-align: center;
+            z-index: 1000;
+        }
+
+        #word-title {
+            font-family: 'Georgia', serif;
+            font-size: 3rem;
+            margin: 0;
+            color: var(--waker-blue);
+            opacity: 0;
+        }
+
+        #word-def {
+            font-size: 1.2rem;
+            margin-top: 20px;
+            color: var(--wood-trim);
+            line-height: 1.6;
+            opacity: 0;
+        }
+
+        /* Animation for the "Appearing Text" */
+        .ink-appear {
+            animation: inkFlow 2s forwards ease-out;
+        }
+
+        @keyframes inkFlow {
+            0% { opacity: 0; transform: translateY(10px); filter: blur(10px); }
+            100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+
+        .scrim {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 85, 136, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 500;
+        }
+    </style>
+</head>
 <body>
-  <section class="word">
-    <div class="word-num">
-      Word
+
+    <button class="menu-btn" onclick="showCredits(event)">Menu</button>
+
+    <div class="vessel-wrapper" onclick="revealWord()">
+        <div class="ship">
+            <div class="sail-book"></div>
+            <div class="hull"></div>
+        </div>
+        <h1>Word-olio</h1>
     </div>
+
+    <div id="scrim" class="scrim" onclick="closeAll()"></div>
     
-    <div class="js-word"> </div>
-    
-    <button class="word-button">
-      words Left: <span class="word-limit-count"> </span>
-    </button>
-  </section>
-  
-  <script src="js/main.js"></script>
+    <div id="wordCard" class="overlay-card" onclick="closeAll()">
+        <h2 id="word-title"></h2>
+        <div style="width: 50px; height: 3px; background: var(--gold-hilt); margin: 15px auto;"></div>
+        <p id="word-def"></p>
+    </div>
+
+    <div id="creditsCard" class="overlay-card" onclick="closeAll()">
+        <h2 style="color: var(--wood-brown);">The Navigator</h2>
+        <p>Developed by <strong>Rachel Day</strong></p>
+        <button class="menu-btn" style="position: static; margin-top: 20px;">Close</button>
+    </div>
+
+    <script>
+        const w3_dict = { 1: 'amorous', 2: 'amorphous', 3: 'antithesis', 4: 'apostate', 5: 'apotheosis', 6: 'belligerent', 7: 'beneficent', 8: 'bromide', 9: 'callipygian', 10: 'censorious', 11: 'cistern', 12: 'codicil', 13: 'cognizant', 14: 'cognomen', 15: 'concise', 16: 'corollary', 17: 'debonair' };
+        const w3_defs = { 1: 'inclined toward or displaying love; expressive of romance.', 2: 'formless, shapeless; having no definite form or distinct shape.', 3: 'the exact opposite; a contrast of ideas.', 4: 'one who deserts a cause, religion, or party.', 5: 'the elevation of a person to god-like status; a perfect model.', 6: 'eager to fight; hostile and aggressive.', 7: 'doing or producing good; performing acts of kindness.', 8: 'a trite or obvious remark; a boringly familiar statement.', 9: 'pertaining to or having finely developed buttocks.', 10: 'harshly critical or expressing strong disapproval.', 11: 'an artificial reservoir for storing liquids.', 12: 'a supplement to a will used to alter it.', 13: 'having or showing knowledge, understanding, or perception.', 14: 'a familiar name for a person; a surname.', 15: 'expressing much in few words; brief and to the point.', 16: 'a practical consequence that follows naturally.', 17: 'having a sophisticated charm; cheerful and self-confident.' };
+
+        function getWord() {
+            const today = new Date();
+            const seed = (today.getFullYear() * 1000) + (today.getMonth() * 100) + today.getDate();
+            const keys = Object.keys(w3_dict);
+            const wordId = keys[seed % keys.length];
+            return { word: w3_dict[wordId], def: w3_defs[wordId] };
+        }
+
+        function revealWord() {
+            // Placeholder: playSound('btn_press.mp3');
+            const data = getWord();
+            document.getElementById('word-title').innerText = data.word;
+            document.getElementById('word-def').innerText = data.def;
+            
+            document.getElementById('scrim').style.display = 'block';
+            document.getElementById('wordCard').style.display = 'block';
+            
+            // Trigger animation
+            const title = document.getElementById('word-title');
+            const def = document.getElementById('word-def');
+            title.classList.add('ink-appear');
+            setTimeout(() => def.classList.add('ink-appear'), 400);
+        }
+
+        function showCredits(e) {
+            e.stopPropagation();
+            // Placeholder: playSound('menu_open.mp3');
+            document.getElementById('scrim').style.display = 'block';
+            document.getElementById('creditsCard').style.display = 'block';
+        }
+
+        function closeAll() {
+            document.getElementById('scrim').style.display = 'none';
+            document.getElementById('wordCard').style.display = 'none';
+            document.getElementById('creditsCard').style.display = 'none';
+            document.getElementById('word-title').classList.remove('ink-appear');
+            document.getElementById('word-def').classList.remove('ink-appear');
+        }
+    </script>
 </body>
 </html>
